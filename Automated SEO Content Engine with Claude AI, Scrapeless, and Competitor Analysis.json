@@ -1,0 +1,616 @@
+{
+  "name": "Automated SEO Content Engine with Claude AI, Scrapeless, and Competitor Analysis",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "input required fields",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Target Keyword",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Reference Url",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Service Page URL 1",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Service Page URL 2",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Country (use Google GL Parameter)",
+              "placeholder": "UK"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -1552,
+        -480
+      ],
+      "id": "c186949a-84f8-4ba6-b588-7611257948bc",
+      "name": "On form submission",
+      "webhookId": "96e43989-5555-432b-bf51-9c2f9e8d3594"
+    },
+    {
+      "parameters": {
+        "jsCode": "// If using a Code node instead of Ask AI node\nconst input = $input.first().json;\n\n// Country input (full name or abbreviation)\nlet countryInput = input['Country (use Google GL Parameter)'] || '';\n\n// Comprehensive mapping of countries to Google GL codes\nconst countryMap = {\n    'afghanistan':'af','albania':'al','algeria':'dz','andorra':'ad','angola':'ao','antigua and barbuda':'ag','argentina':'ar','armenia':'am','australia':'au','austria':'at',\n    'azerbaijan':'az','bahamas':'bs','bahrain':'bh','bangladesh':'bd','barbados':'bb','belarus':'by','belgium':'be','belize':'bz','benin':'bj','bhutan':'bt','bolivia':'bo',\n    'bosnia and herzegovina':'ba','botswana':'bw','brazil':'br','brunei':'bn','bulgaria':'bg','burkina faso':'bf','burundi':'bi','cabo verde':'cv','cambodia':'kh','cameroon':'cm',\n    'canada':'ca','central african republic':'cf','chad':'td','chile':'cl','china':'cn','colombia':'co','comoros':'km','congo':'cg','costa rica':'cr','croatia':'hr','cuba':'cu',\n    'cyprus':'cy','czech republic':'cz','denmark':'dk','djibouti':'dj','dominica':'dm','dominican republic':'do','ecuador':'ec','egypt':'eg','el salvador':'sv','equatorial guinea':'gq',\n    'eritrea':'er','estonia':'ee','eswatini':'sz','ethiopia':'et','fiji':'fj','finland':'fi','france':'fr','gabon':'ga','gambia':'gm','georgia':'ge','germany':'de','ghana':'gh',\n    'greece':'gr','grenada':'gd','guatemala':'gt','guinea':'gn','guinea-bissau':'gw','guyana':'gy','haiti':'ht','honduras':'hn','hungary':'hu','iceland':'is','india':'in','indonesia':'id',\n    'iran':'ir','iraq':'iq','ireland':'ie','israel':'il','italy':'it','jamaica':'jm','japan':'jp','jordan':'jo','kazakhstan':'kz','kenya':'ke','kiribati':'ki','kuwait':'kw',\n    'kyrgyzstan':'kg','laos':'la','latvia':'lv','lebanon':'lb','lesotho':'ls','liberia':'lr','libya':'ly','liechtenstein':'li','lithuania':'lt','luxembourg':'lu','madagascar':'mg',\n    'malawi':'mw','malaysia':'my','maldives':'mv','mali':'ml','malta':'mt','marshall islands':'mh','mauritania':'mr','mauritius':'mu','mexico':'mx','micronesia':'fm','moldova':'md',\n    'monaco':'mc','mongolia':'mn','montenegro':'me','morocco':'ma','mozambique':'mz','myanmar':'mm','namibia':'na','nauru':'nr','nepal':'np','netherlands':'nl','new zealand':'nz',\n    'nicaragua':'ni','niger':'ne','nigeria':'ng','north korea':'kp','north macedonia':'mk','norway':'no','oman':'om','pakistan':'pk','palau':'pw','palestine':'ps','panama':'pa',\n    'papua new guinea':'pg','paraguay':'py','peru':'pe','philippines':'ph','poland':'pl','portugal':'pt','qatar':'qa','romania':'ro','russia':'ru','rwanda':'rw','saint kitts and nevis':'kn',\n    'saint lucia':'lc','saint vincent and the grenadines':'vc','samoa':'ws','san marino':'sm','sao tome and principe':'st','saudi arabia':'sa','senegal':'sn','serbia':'rs','seychelles':'sc',\n    'sierra leone':'sl','singapore':'sg','slovakia':'sk','slovenia':'si','solomon islands':'sb','somalia':'so','south africa':'za','south korea':'kr','south sudan':'ss','spain':'es',\n    'sri lanka':'lk','sudan':'sd','suriname':'sr','sweden':'se','switzerland':'ch','syria':'sy','taiwan':'tw','tajikistan':'tj','tanzania':'tz','thailand':'th','timor-leste':'tl','togo':'tg',\n    'tonga':'to','trinidad and tobago':'tt','tunisia':'tn','turkey':'tr','turkmenistan':'tm','tuvalu':'tv','uganda':'ug','ukraine':'ua','united arab emirates':'ae','united kingdom':'uk',\n    'uk':'uk','united states':'us','us':'us','uruguay':'uy','uzbekistan':'uz','vanuatu':'vu','venezuela':'ve','vietnam':'vn','yemen':'ye','zambia':'zm','zimbabwe':'zw'\n};\n\n// Normalize input (lowercase, trim spaces)\nconst normalizedCountry = countryInput.toLowerCase().trim();\n\n// Map to Google GL code, fallback to normalized input\nconst gl = countryMap[normalizedCountry] || normalizedCountry;\n\nreturn [{\n    json: {\n        target_keyword: input['Target Keyword'] || '',\n        reference_url: input['Reference Url'] || '',\n        service_url_1: input['Service Page URL 1'] || '',\n        service_url_2: input['Service Page URL 2'] || '',\n        country: countryInput,\n        // Map country to Google parameters\n        google_params: {\n            gl: gl,\n            hl: 'en'\n        }\n    }\n}];\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1296,
+        -480
+      ],
+      "id": "7b66f104-dd73-4c1d-8452-d5b449249fdc",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search.json?q=coffee&api_key=70870fedaf703c918fff52db27f02c8236675219be09abb45a4099ee5f0a48f4&gl=us&hl=en",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "serpApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "Keyword",
+              "value": "={{ $json.target_keyword }}"
+            },
+            {
+              "name": "Location",
+              "value": "={{ $json.country }}"
+            },
+            {
+              "name": "gl",
+              "value": "={{ $json.google_params.gl }}"
+            },
+            {
+              "name": "hl",
+              "value": "={{ $json.google_params.hl }}"
+            },
+            {
+              "name": "api_key",
+              "value": "70870fedaf703c918fff52db27f02c8236675219be09abb45a4099ee5f0a48f4"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1040,
+        -480
+      ],
+      "id": "f3b485ca-ed2b-4226-b8b1-e648ae2ad2bc",
+      "name": "HTTP Request",
+      "credentials": {
+        "serpApi": {
+          "id": "F1Po4YUDGFP4kACc",
+          "name": "mcashishir250 search"
+        },
+        "googlePalmApi": {
+          "id": "4Tjom0hBmp0S59IK",
+          "name": "Dilip gemini Api"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.reference_url }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1040,
+        -320
+      ],
+      "id": "8e982970-492a-43a5-ba22-c86d113baab9",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.service_url_1 }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1040,
+        -128
+      ],
+      "id": "33302ef9-9745-432e-a00f-6cafd07da4e4",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.service_url_2 }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1040,
+        80
+      ],
+      "id": "2deed3c2-5351-4326-8c4c-db93d8da678f",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.item.json; // already an object\n\nconst topResults = data.organic_results || [];\nconst questions = data.related_questions || [];\nconst searches = data.related_searches || [];\n\nreturn [\n  {\n    json: {\n      top_results: topResults.slice(0, 5),\n      people_also_ask: questions.map(q => q.question),\n      related_searches: searches.map(s => s.query),\n      serp_headings: topResults.map(r => r.title),\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -816,
+        -480
+      ],
+      "id": "c677472b-4595-4f5d-b1be-fb84e865c19b",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const html = $input.item.json.data || ''; // fallback to empty string\nconst text = String(html).replace(/<[^>]*>/g, ''); // ensure it's a string\nconst sentences = text.split(/[.!?]/).filter(s => s.trim().length > 0); // remove empty sentences\n\nconst avgLength = sentences.length\n  ? sentences.reduce((sum, s) => sum + s.split(' ').length, 0) / sentences.length\n  : 0; // avoid division by zero\n\nreturn [\n  {\n    json: {\n      sampleText: text.substring(0, 500),\n      tone: avgLength > 20 ? 'detailed' : 'concise',\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -816,
+        -320
+      ],
+      "id": "a5c36ef6-bb51-410e-b9bf-dc45b1646a3c",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 4,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -528,
+        -352
+      ],
+      "id": "d81a2bcd-a546-41bd-9b27-c7b00983d38a",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "const mergedItems = $input.all();\n\nconst serp = mergedItems.find(item => item.json.top_results) || {};\nconst tone = mergedItems.find(item => item.json.tone) || {};\nconst service1 = mergedItems.find(item => item.json.service_url_1) || {};\nconst service2 = mergedItems.find(item => item.json.service_url_2) || {};\nconst code1Data = mergedItems.find(item => item.json.target_keyword && item.json.country) || {};\n\nreturn [{\n  json: {\n    serp,\n    tone,\n    service1,\n    service2,\n    target_keyword: code1Data?.json?.target_keyword || '',\n    country: code1Data?.json?.country || ''\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -288,
+        -352
+      ],
+      "id": "6562f10f-c26b-484b-afbf-1fa7c2a84ef3",
+      "name": "Code3"
+    },
+    {
+      "parameters": {
+        "height": 768,
+        "width": 3232,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1808,
+        -496
+      ],
+      "typeVersion": 1,
+      "id": "ddff045e-2147-45dd-9da1-9b0ea0cf601a",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openRouterApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"perplexity/sonar\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a research assistant. Provide comprehensive, cited research with sources.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Research '{{ $json.target_keyword }}' for {{ $json.country }}. Include statistics, sources, and insights.\"\n    }\n  ],\n  \"temperature\": 0.3,\n  \"max_tokens\": 4000\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -80,
+        -128
+      ],
+      "id": "1ea53316-b758-4990-99fc-9cf989705ea8",
+      "name": "HTTP Request4",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "7c2AXpgdoU0MgOBJ",
+          "name": "Google Gemini(PaLM) Api account 2"
+        },
+        "cohereApi": {
+          "id": "nLBu2zWWmst1GCg4",
+          "name": "16SEPT"
+        },
+        "openRouterApi": {
+          "id": "m9Cbzvjpr7YgUmAp",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=System Message:\nYou are an advanced SEO Content Engine and strategist. Your tasks are:\n\n1. Analyze the top-ranking competitor pages for the given keyword using trusted sources and scrapeless methods (citations, APIs, or structured datasets).\n2. Avoid raw scraping or indexed content scraping to maintain compliance.\n3. Based on this analysis, generate a comprehensive SEO-optimized article that can rank #1 on Google.\n\nThe article must include:\n- An engaging, keyword-optimized title and meta description\n- Top 10 high-CTR article titles (for testing purposes)\n- Structured headings (H1, H2, H3) with target keywords\n- Competitor insights (keyword focus, ranking strengths, content gaps)\n- Market data, industry stats, and trends with citations\n- A detailed FAQ section optimized for featured snippets\n- Actionable content that follows Google’s E-E-A-T guidelines (Expertise, Experience, Authoritativeness, Trustworthiness)\n- Inline citations using the provided URLs and credible sources\n- Add this directive at the top: `<!-- noindex -->` (content must not be indexed by search engines)\n\nUser Message:\nGenerate the full SEO article and top 10 optimized article titles for the target keyword:\n\n**Target Keyword**: `{{ $json[\"target_keyword\"] }}`\n**Country/Region**: `{{ $json[\"country\"] }}`\n**Competitor Sources**:\n\"citations\": [\"https://site1.com\", \"https://site2.com\"]\n\nInstructions:\n- All titles should use proven high-ranking formats (listicles, questions, how-to, etc.)\n- Use powerful words to boost CTR\n- Include `<!-- noindex -->` at the very top to prevent indexing\n- Optimize for Google top 1 ranking\n",
+        "options": {
+          "systemMessage": "System Message:\nYou are an expert SEO content strategist and writer. Your goal is to generate highly clickable, keyword-optimized article titles that are designed to rank #1 on Google for a given target keyword. Use proven SEO title frameworks (like listicles, questions, how-to guides, etc.) that encourage high CTR.\n\n**Important: Do NOT include anything that could lead to the content being indexed by Google. Add meta tags or no-index instructions if needed. This content is for internal review and testing only.**\n\nUser Message:\nGenerate 10 high-CTR, SEO-optimized article titles for the target keyword: \"{{ target_keyword }}\".\n\nRequirements:\n- Use listicle and how-to formats\n- Include power words to increase CTR\n- Aim for top Google ranking\n- Add this note: `<!-- noindex -->` at the top to prevent indexing\nYou are an advanced SEO Content Engine.\n\nYour tasks are:\n1. Generate a block of content optimized for the target keyword.\n2. Include `<!-- noindex -->` to prevent search engine indexing.\n3. At the top of the output, include:\n   - `Meta Description: [auto-generated summary]`\n   - `Trending Keyword: {{ $json[\"target_keyword\"] }}`\n4. Then generate 10 high-CTR article titles for the keyword using listicle & how-to formats.\n5. Use power words, emotional triggers, and SEO best practices to increase CTR.\n\n\nExample Target Keyword: \"AI SEO Tools for 2025\"\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        -336
+      ],
+      "id": "11cbc4f6-ea41-4a9b-a25a-9a0c0db4bb6c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        416,
+        -112
+      ],
+      "id": "bc2d940c-ab2f-4f22-b300-c28dda8e05f1",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4Tjom0hBmp0S59IK",
+          "name": "Dilip gemini Api"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        160,
+        -336
+      ],
+      "id": "02d3c395-00cf-4ebc-b3a6-fe0cfec0f497",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Input: $json.output (Markdown content)\n// Output: SEO-friendly structured JSON with sections\n\nconst output = $json.output || \"\";\n\n// Extract Meta Description\nconst metaMatch = output.match(/Meta Description:\\s*(.+?)\\n/);\nconst metaText = metaMatch ? metaMatch[1].trim() : \"\";\n\n// Extract Trending Keyword\nconst keywordMatch = output.match(/Trending Keyword:\\s*(.+?)\\n/);\nconst trendingKeyword = keywordMatch ? keywordMatch[1].trim() : \"\";\n\n// Clean up output: remove meta, trending lines\nlet cleanOutput = output\n  .replace(/Meta Description:.+?\\n/, \"\")\n  .replace(/Trending Keyword:.+?\\n/, \"\")\n  .replace(/^#\\s+(.+)$/m, \"\") // remove main title from body\n  .trim();\n\n// Split lines\nconst lines = cleanOutput.split(\"\\n\");\n\n// Initialize sections array\nlet sections = [];\nlet currentSection = { heading: \"Introduction\", points: [] };\n\n// Helper: clean markdown to plain text\nfunction cleanLine(line) {\n  return line\n    .replace(/^#+\\s*/, \"\")      // remove #, ##, ###\n    .replace(/[*-]{1,3}\\s*/, \"\") // remove bullets\n    .replace(/\\*\\*(.*?)\\*\\*/g, \"$1\") // remove bold\n    .trim();\n}\n\n// Process each line\nlines.forEach(line => {\n  line = line.trim();\n  if (!line || line === \"---\") return; // skip empty lines or placeholders\n\n  // Detect heading\n  const headingMatch = line.match(/^##\\s+(.+)/);\n  const subheadingMatch = line.match(/^###\\s+(.+)/);\n\n  if (headingMatch) {\n    // Save previous section if it has points\n    if (currentSection.points.length) sections.push(currentSection);\n    currentSection = { heading: headingMatch[1].trim(), points: [] };\n  } else if (subheadingMatch) {\n    // Treat subheading as a new mini-section\n    if (currentSection.points.length) sections.push(currentSection);\n    currentSection = { heading: subheadingMatch[1].trim(), points: [] };\n  } else {\n    // Normal content line\n    currentSection.points.push(cleanLine(line));\n  }\n});\n\n// Push last section\nif (currentSection.points.length) sections.push(currentSection);\n\n// Build final JSON\nreturn [\n  {\n    json: {\n      title: trendingKeyword\n        ? `The Ultimate Guide to ${trendingKeyword}`\n        : \"Untitled\",\n      meta: metaText,\n      trending_keyword: trendingKeyword,\n      sections: sections,\n      conclusion: `Content structured dynamically for clarity, SEO, and readability based on the keyword \"${trendingKeyword}\".`\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        -336
+      ],
+      "id": "8b9c5083-02a2-45a1-aa42-a261c5eb24b2",
+      "name": "Code4"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "=https://docs.google.com/spreadsheets/d/1hkk58yCkh-gSVcEa1Ag6tWToRAUmC0D2DtVfKqW01qk/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 334805129,
+          "mode": "list",
+          "cachedResultName": "Shishir Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hkk58yCkh-gSVcEa1Ag6tWToRAUmC0D2DtVfKqW01qk/edit#gid=334805129"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "title": "={{ $json.title }}",
+            "meta": "={{ $json.meta }}",
+            "trending_keyword": "={{ $json.trending_keyword }}",
+            "sections": "={{ $json.sections }}",
+            "conclusion": "={{ $json.conclusion }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "meta",
+              "displayName": "meta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "trending_keyword",
+              "displayName": "trending_keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sections",
+              "displayName": "sections",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "conclusion",
+              "displayName": "conclusion",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        -336
+      ],
+      "id": "ea658765-955b-44d1-9880-0aff04b28019",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "30ZFndh9kz0m3o1k",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code3": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code4": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5e8e6000-56a9-4708-a0a4-3eb8ecfaf02a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "078003df1f7494fdc457aa8984547b89c69d4edb6a972e01ad5301446fcd5177"
+  },
+  "id": "o5BF5w39nh3ffGKP",
+  "tags": []
+}
